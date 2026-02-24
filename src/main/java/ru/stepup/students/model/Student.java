@@ -1,61 +1,45 @@
 package ru.stepup.students.model;
 
-import lombok.Setter;
-
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+import ru.stepup.students.service.CheckGrade;
 
+@ToString
+@EqualsAndHashCode
 public class Student {
 
+    @Getter
     @Setter
     private String name;
-    private final List<Integer> grades;
+    private List<Integer> grades = new ArrayList<>();
+
+    @Setter
+    private CheckGrade checkGrade;
 
     public Student(String name) {
         this.name = name;
-        grades = new ArrayList<>();
-    }
-
-    public void addGrade(int grade) {
-        if (grade < 2 || grade > 5) {
-            throw new IllegalArgumentException(grade + " is wrong grade");
-        }
-        grades.add(grade);
     }
 
     public List<Integer> getGrades() {
         return new ArrayList<>(grades);
     }
 
-    @Override
-    public int hashCode() {
-        int hash = 7;
-        hash = 13 * hash + Objects.hashCode(this.name);
-        hash = 13 * hash + Objects.hashCode(this.grades);
-        return hash;
+    public void addGrade(int grade) {
+        boolean validGrade = checkGrade.checkGrade(grade);
+        if (!validGrade) {
+            throw new IllegalArgumentException(grade + " is wrong grade");
+        }
+        grades.add(grade);
     }
 
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final Student other = (Student) obj;
-        if (!Objects.equals(this.name, other.name)) {
-            return false;
-        }
-        return Objects.equals(this.grades, other.grades);
-    }
-
-    @Override
-    public String toString() {
-        return "Student{" + "name=" + name + ", marks=" + grades + '}';
+    public int raiting() {
+        return checkGrade.raiting(
+                grades.stream()
+                        .mapToInt(x -> x)
+                        .sum());
     }
 }
